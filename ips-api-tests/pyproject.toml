@@ -1,0 +1,22 @@
+[project]
+name = "ips-api-tests"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "maraquuja", email = "maraquuja@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "allure-pytest>=2.16.2",
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+ips-api-tests = "ips_api_tests:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
