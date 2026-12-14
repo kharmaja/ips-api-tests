@@ -29,3 +29,30 @@ class PumpsClient:
 
     def reset_block(self, pump_id):
         return self._request("POST", pump_id, "block/reset")
+
+    def deliver_bolus(self, pump_id):
+        return self._request("POST", pump_id, "bolus/deliver")
+
+    def send_telemetry(self, pump_id, payload):
+        return self._request("POST", pump_id, "telemetry", json=payload)
+
+    def get_telemetry(self, pump_id):
+        return self._request("GET", pump_id, "telemetry")
+
+    def get_settings(self, pump_id):
+        return self._request("GET", pump_id, "settings")
+
+    def update_settings(self, pump_id, payload):
+        return self._request("POST", pump_id, "settings", json=payload)
+
+    def get_scenarios(self, pump_id):
+        return self._request("GET", pump_id, "scenarios")
+
+    def get_current_scenario(self, pump_id):
+        return self._request("GET", pump_id, "scenario/current")
+
+    def start_scenario(self, pump_id, scenario_name):
+        return self._request("POST", pump_id, f"scenarios/{quote(scenario_name, safe='')}")
+
+    def stop_scenario(self, pump_id):
+        return self._request("POST", pump_id, "scenario/stop")
