@@ -19,13 +19,17 @@ def test_get_status(client, pump_id):
 @allure.epic("Pumps")
 @allure.feature("Статус помпы")
 @allure.title("Статус отражает полученное значение глюкозы")
-@pytest.mark.parametrize("glucose", [
-    pytest.param(LOW_GLUCOSE, id="low"),
-    pytest.param(NORMAL_GLUCOSE, id="normal"),
-    pytest.param(HIGH_GLUCOSE, id="high"),
-])
+@pytest.mark.parametrize(
+    "glucose",
+    [
+        pytest.param(LOW_GLUCOSE, id="low"),
+        pytest.param(NORMAL_GLUCOSE, id="normal"),
+        pytest.param(HIGH_GLUCOSE, id="high"),
+    ],
+)
 def test_status_reflects_glucose(client, pump_id, glucose):
     send_glucose(client, pump_id, glucose)
+
     response = client.status(pump_id)
     assert_response(response, 200)
     status = validate(response, PumpStatus)
@@ -37,22 +41,29 @@ def test_status_reflects_glucose(client, pump_id, glucose):
 @allure.epic("Pumps")
 @allure.feature("Проверка идентификатора помпы")
 @allure.title("Получение статуса с разными значениями pump_id")
-@pytest.mark.parametrize("pump_id", [
-    "1",
-    "0",
-    "-1",
-    "abc",
-    "несуществующая-помпа",
-    "a" * 255,
-    "pump id",
-    "pump@id",
-], ids=["number", "zero", "negative", "letters", "unicode", "long", "space", "special-character"])
+@pytest.mark.parametrize(
+    "pump_id",
+    [
+        "1",
+        "0",
+        "-1",
+        "abc",
+        "несуществующая-помпа",
+        "a" * 255,
+        "pump id",
+        "pump@id",
+    ],
+    ids=["number", "zero", "negative", "letters", "unicode", "long", "space", "special-character"],
+)
 def test_status_with_different_pump_ids(client, pump_id):
     response = client.status(pump_id)
+
     # Swagger определяет pump_id как строку, но не описывает допустимые ID и 404.
     assert response.status_code in (200, 404, 422), (
-        f"Для pump_id={pump_id!r} получен неожиданный HTTP {response.status_code}: {response.text[:500]}"
+        f"Для pump_id={pump_id!r} получен неожиданный HTTP {response.status_code}: "
+        f"{response.text[:500]}"
     )
+
     if response.status_code == 200:
         validate(response, PumpStatus)
     elif response.status_code == 422:

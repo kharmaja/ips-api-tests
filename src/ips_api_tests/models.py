@@ -3,6 +3,7 @@ from enum import Enum
 
 from pydantic import BaseModel
 
+
 class AlertLevel(str, Enum):
     off = "off"
     notification = "notification"

@@ -1,6 +1,10 @@
 import allure
 
-from src.ips_api_tests.models import ScenarioResponse, StartScenarioResponse, StopScenarioResponse
+from src.ips_api_tests.models import (
+    ScenarioResponse,
+    StartScenarioResponse,
+    StopScenarioResponse,
+)
 from test.helpers import assert_response, validate
 
 
@@ -30,6 +34,7 @@ def test_scenario_lifecycle(client, pump_id):
 
     start = client.start_scenario(pump_id, name)
     assert_response(start, 200)
+
     try:
         started = validate(start, StartScenarioResponse)
         assert started.pump_id == pump_id, f"Сценарий запущен для другой помпы: {started}"

@@ -10,6 +10,7 @@ from test.helpers import assert_response, send_glucose, validate
 @allure.title("Сброс блокировки помпы")
 def test_reset_block(client, pump_id):
     send_glucose(client, pump_id, NORMAL_GLUCOSE)
+
     response = client.reset_block(pump_id)
     assert_response(response, 200)
     validate(response, ResetBlockResponse)
@@ -20,6 +21,7 @@ def test_reset_block(client, pump_id):
 @allure.title("Сброс блокировки при низком уровне глюкозы запрещён")
 def test_reset_block_with_low_glucose(client, pump_id):
     send_glucose(client, pump_id, LOW_GLUCOSE)
+
     response = client.reset_block(pump_id)
     assert_response(response, 403)
     result = validate(response, ResetBlockResponse)

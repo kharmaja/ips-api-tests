@@ -5,8 +5,12 @@ import pytest
 
 from src.ips_api_tests.models import TelemetryRequest, TelemetryResponse
 from test.constants import NORMAL_GLUCOSE
-from test.helpers import assert_field_validation_error, assert_response, send_glucose, validate
-
+from test.helpers import (
+    assert_field_validation_error,
+    assert_response,
+    send_glucose,
+    validate,
+)
 
 pytestmark = [allure.epic("Insulin Pump Simulator"), allure.feature("Telemetry")]
 
@@ -48,11 +52,14 @@ def test_get_latest_telemetry(client, pump_id):
 
 
 @allure.title("Телеметрия отклоняется с указанием поля {field}")
-@pytest.mark.parametrize(("field", "value"), [
-    pytest.param("glucose_value", "invalid", id="value-not-a-number"),
-    pytest.param("glucose_unit", 123, id="unit-not-a-string"),
-    pytest.param("timestamp", "not-a-date", id="invalid-timestamp"),
-])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        pytest.param("glucose_value", "invalid", id="value-not-a-number"),
+        pytest.param("glucose_unit", 123, id="unit-not-a-string"),
+        pytest.param("timestamp", "not-a-date", id="invalid-timestamp"),
+    ],
+)
 def test_telemetry_rejects_invalid_field(client, pump_id, telemetry, field, value):
     payload = telemetry.model_dump(mode="json")
     payload[field] = value

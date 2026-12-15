@@ -4,7 +4,6 @@ import pytest
 from src.ips_api_tests.models import SettingsResponse
 from test.helpers import assert_field_validation_error, assert_response, validate
 
-
 pytestmark = [allure.epic("Insulin Pump Simulator"), allure.feature("Settings")]
 
 
@@ -20,6 +19,7 @@ def test_settings_range(client, pump_id):
     response = client.get_settings(pump_id)
     assert_response(response, 200)
     settings = validate(response, SettingsResponse)
+
     limits = settings.range
     assert limits.min_level < limits.max_level, f"Некорректные границы уровня: {limits}"
     assert limits.min_basal < limits.max_basal, f"Некорректные границы лимита: {limits}"
@@ -51,13 +51,16 @@ def test_settings_accept_boundary(client, pump_id, settings_payload, limit):
 
 
 @allure.title("Настройки отклоняют {field} со значением {value}")
-@pytest.mark.parametrize(("field", "value"), [
-    pytest.param("user_max_basal_limit", 99, id="basal-below-minimum"),
-    pytest.param("user_max_basal_limit", 351, id="basal-above-maximum"),
-    pytest.param("user_max_basal_limit", 100.5, id="fractional-basal-limit"),
-    pytest.param("low_critical_level", 1.99, id="level-below-minimum"),
-    pytest.param("high_critical_level", 20.01, id="level-above-maximum"),
-])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        pytest.param("user_max_basal_limit", 99, id="basal-below-minimum"),
+        pytest.param("user_max_basal_limit", 351, id="basal-above-maximum"),
+        pytest.param("user_max_basal_limit", 100.5, id="fractional-basal-limit"),
+        pytest.param("low_critical_level", 1.99, id="level-below-minimum"),
+        pytest.param("high_critical_level", 20.01, id="level-above-maximum"),
+    ],
+)
 def test_settings_reject_invalid_value(client, pump_id, settings_payload, field, value):
     payload = {**settings_payload, field: value}
     response = client.update_settings(pump_id, payload)
