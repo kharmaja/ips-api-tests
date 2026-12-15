@@ -2,6 +2,7 @@ import allure
 import pytest
 
 from src.ips_api_tests.models import PumpStatus
+from test.constants import HIGH_GLUCOSE, LOW_GLUCOSE, NORMAL_GLUCOSE
 from test.helpers import assert_response, send_glucose, validate
 
 
@@ -18,7 +19,11 @@ def test_get_status(client, pump_id):
 @allure.epic("Pumps")
 @allure.feature("Статус помпы")
 @allure.title("Статус отражает полученное значение глюкозы")
-@pytest.mark.parametrize("glucose", [2.0, 5.5, 20.0], ids=["low", "normal", "high"])
+@pytest.mark.parametrize("glucose", [
+    pytest.param(LOW_GLUCOSE, id="low"),
+    pytest.param(NORMAL_GLUCOSE, id="normal"),
+    pytest.param(HIGH_GLUCOSE, id="high"),
+])
 def test_status_reflects_glucose(client, pump_id, glucose):
     send_glucose(client, pump_id, glucose)
     response = client.status(pump_id)

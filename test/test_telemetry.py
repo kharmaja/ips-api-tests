@@ -4,6 +4,7 @@ import allure
 import pytest
 
 from src.ips_api_tests.models import TelemetryRequest, TelemetryResponse
+from test.constants import NORMAL_GLUCOSE
 from test.helpers import assert_field_validation_error, assert_response, send_glucose, validate
 
 
@@ -13,7 +14,7 @@ pytestmark = [allure.epic("Insulin Pump Simulator"), allure.feature("Telemetry")
 @pytest.fixture
 def telemetry():
     return TelemetryRequest(
-        glucose_value=5.5,
+        glucose_value=NORMAL_GLUCOSE,
         glucose_unit="mmol/L",
         timestamp=datetime.now(timezone.utc),
     )
@@ -34,13 +35,16 @@ def test_telemetry_round_trip(client, pump_id, telemetry):
 
 @allure.title("GET возвращает последнее значение телеметрии")
 def test_get_latest_telemetry(client, pump_id):
-    send_glucose(client, pump_id, 5.5)
-    send_glucose(client, pump_id, 6.0)
+    latest_glucose = 6.0
+    send_glucose(client, pump_id, NORMAL_GLUCOSE)
+    send_glucose(client, pump_id, latest_glucose)
 
     response = client.get_telemetry(pump_id)
     assert_response(response, 200)
     actual = validate(response, TelemetryResponse)
-    assert actual.glucose_value == 6.0, f"Ожидалось последнее значение 6.0, получено {actual.glucose_value}"
+    assert actual.glucose_value == latest_glucose, (
+        f"Ожидалось последнее значение {latest_glucose}, получено {actual.glucose_value}"
+    )
 
 
 @allure.title("Телеметрия отклоняется с указанием поля {field}")

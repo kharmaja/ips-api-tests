@@ -2,6 +2,7 @@ import allure
 import pytest
 
 from src.ips_api_tests.models import Alert
+from test.constants import LOW_GLUCOSE
 from test.helpers import assert_response, send_glucose, validate
 
 
@@ -47,7 +48,7 @@ def test_delete_alert_invalid_body(client, pump_id, payload):
 @allure.feature("Оповещения")
 @allure.title("Удаление корректного оповещения")
 def test_delete_alert(client, pump_id):
-    send_glucose(client, pump_id, 2.0)
+    send_glucose(client, pump_id, LOW_GLUCOSE)
     before = client.alerts(pump_id)
     assert_response(before, 200)
     alerts = validate(before, list[Alert])
@@ -76,7 +77,7 @@ def test_delete_all_alerts_twice(client, pump_id):
 def test_alert_count_matches_list(client, pump_id):
     from src.ips_api_tests.models import PumpStatus
 
-    send_glucose(client, pump_id, 2.0)
+    send_glucose(client, pump_id, LOW_GLUCOSE)
     alerts_response = client.alerts(pump_id)
     assert_response(alerts_response, 200)
     alerts = validate(alerts_response, list[Alert])
