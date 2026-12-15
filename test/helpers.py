@@ -23,11 +23,12 @@ def validate(response, model):
 def assert_field_validation_error(response, field):
     assert_response(response, 422)
     errors = validate(response, dict).get("detail")
+    assert isinstance(errors, list), f"В ответе нет списка detail: {response.text}"
 
-    assert isinstance(errors, list) and any(
-        isinstance(error, dict) and error.get("loc") == ["body", field]
-        for error in errors
-    ), f"Ожидалась ошибка в поле {field}, ответ: {response.text}"
+    locations = [error.get("loc") for error in errors if isinstance(error, dict)]
+    assert ["body", field] in locations, (
+        f"Ожидалась ошибка в поле {field}, получены ошибки в полях: {locations}"
+    )
 
 
 def send_glucose(client, pump_id, value):

@@ -1,3 +1,5 @@
+from collections import Counter
+
 import allure
 
 from src.ips_api_tests.models import (
@@ -16,10 +18,10 @@ def test_list_scenarios(client, pump_id):
     assert_response(response, 200)
     scenarios = validate(response, list[ScenarioResponse])
 
-    names = [scenario.scenario_name for scenario in scenarios]
-    assert names, "Сервер вернул пустой каталог сценариев"
-    assert all(name.strip() for name in names), f"В каталоге есть сценарии без имени: {names}"
-    assert len(names) == len(set(names)), f"В каталоге есть повторяющиеся имена: {names}"
+    assert scenarios, "Сервер вернул пустой каталог сценариев"
+    name_counts = Counter(scenario.scenario_name for scenario in scenarios)
+    duplicate_names = [name for name, count in name_counts.items() if count > 1]
+    assert not duplicate_names, f"В каталоге есть повторяющиеся имена: {duplicate_names}"
 
 
 @allure.epic("Insulin Pump Simulator")

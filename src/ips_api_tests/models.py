@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class AlertLevel(str, Enum):
@@ -93,6 +93,13 @@ class SettingsResponse(PumpSettings):
 class ScenarioResponse(BaseModel):
     scenario_name: str
     description: str
+
+    @field_validator("scenario_name")
+    @classmethod
+    def validate_scenario_name(cls, name: str) -> str:
+        if not name.strip():
+            raise ValueError("Имя сценария не должно быть пустым")
+        return name
 
 
 class StopScenarioResponse(BaseModel):
