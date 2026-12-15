@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 
 from src.ips_api_tests.client import PumpsClient
@@ -12,4 +14,4 @@ def client():
 
 @pytest.fixture
 def pump_id():
-    return "1"
+    return str(uuid4())
